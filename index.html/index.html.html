@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Special Surprise</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:linear-gradient(135deg, #ff9acb, #d77bff, #ff6b81);
+    font-family:'Pacifico', cursive;
+    overflow:hidden;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+}
+
+/* خلفية فيديو */
+.video-bg{
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    object-fit:cover;
+    z-index:-3;
+    filter:brightness(55%) saturate(120%);
+}
+
+/* صندوق إدخال الاسم */
+#nameBox{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:20px;
+    background:rgba(255, 255, 255, 0.13);
+    padding:40px;
+    border-radius:25px;
+    backdrop-filter:blur(12px);
+    box-shadow:0 0 25px rgba(255, 140, 200, 0.7);
+    transition:0.7s ease-in-out;
+}
+
+#nameInput{
+    padding:12px 20px;
+    font-size:20px;
+    border-radius:12px;
+    border:2px solid #ff5ea3;
+    outline:none;
+    width:250px;
+    background:white;
+    color:#d5006d;
+}
+
+#btn{
+    padding:12px 25px;
+    font-size:20px;
+    border:none;
+    border-radius:15px;
+    background:#ff3377;
+    color:white;
+    cursor:pointer;
+    transition:0.4s;
+    box-shadow:0 0 15px rgba(255,80,160,0.6);
+}
+
+#btn:hover{
+    transform:scale(1.1);
+}
+
+/* قلوب الانفجار */
+.heart{
+    position:fixed;
+    color:#ff2e63;
+    font-size:30px;
+    animation:explode 1.5s forwards;
+    pointer-events:none;
+    z-index:10;
+}
+
+@keyframes explode{
+    0%{ transform:translate(0,0) scale(0.5); opacity:1; }
+    100%{ transform:translate(var(--x), var(--y)) scale(2); opacity:0; }
+}
+
+/* انكماش صندوق الاسم */
+.shrink{
+    transform:scale(0.1) rotate(360deg);
+    border-radius:50%;
+}
+
+/* القلب الطائر */
+.flyUp{
+    animation:fly 2s forwards ease-in-out;
+}
+
+@keyframes fly{
+    0%{ transform:translateY(0) scale(0.1); }
+    100%{ transform:translateY(-400px) scale(0); opacity:0; }
+}
+
+/* نص المعايدة */
+#message{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%, -50%);
+    font-size:45px;
+    text-align:center;
+    opacity:0;
+    transition:1.2s;
+    color:white;
+    text-shadow:0 0 20px #ff1f74;
+}
+
+/* قلوب تطير */
+.floatingHeart{
+    position:fixed;
+    font-size:30px;
+    color:#ff8ccd;
+    animation:float 4s infinite ease-in-out;
+    pointer-events:none;
+    z-index:20;
+}
+
+@keyframes float{
+    0%{ transform:translateY(0) scale(1);}
+    50%{ transform:translateY(-50px) scale(1.3);}
+    100%{ transform:translateY(0) scale(1);}
+}
+</style>
+</head>
+<body>
+
+<!-- فيديو -->
+<video class="video-bg" autoplay loop muted>
+    <source src="video.mp4" type="video/mp4">
+</video>
+
+<!-- الأغنية -->
+<audio id="bgMusic" autoplay>
+    <source src="Best Happy Birthday Song Ever ð___ Most Popular Birthday Song.mp3" type="audio/mp3">
+</audio>
+
+<div id="nameBox">
+    <h2 style="color:#ffe5f5;">Enter Your Name</h2>
+    <input type="text" id="nameInput" placeholder="Your Name">
+    <button id="btn">Start Surprise</button>
+</div>
+
+<div id="message"></div>
+
+<script>
+
+// تشغيل الأغنية
+document.addEventListener('click', function () {
+    document.getElementById("bgMusic").play();
+}, { once: true });
+
+document.getElementById("btn").onclick = function(){
+
+    let name = document.getElementById("nameInput").value;
+    if(name.trim() === "") return;
+
+    document.getElementById("bgMusic").play();
+
+    // انفجار قلوب
+    for(let i=0;i<40;i++){
+        let h = document.createElement("div");
+        h.className="heart";
+        h.innerHTML="❤️";
+        h.style.left = innerWidth/2 + "px";
+        h.style.top = innerHeight/2 + "px";
+
+        h.style.setProperty("--x", (Math.random()*600 - 300) + "px");
+        h.style.setProperty("--y", (Math.random()*600 - 300) + "px");
+
+        document.body.appendChild(h);
+
+        setTimeout(()=>{ h.remove(); },1500);
+    }
+
+    let box = document.getElementById("nameBox");
+
+    box.classList.add("shrink");
+
+    setTimeout(()=>{ box.classList.add("flyUp"); },700);
+
+    setTimeout(()=>{
+        box.style.display="none";
+        showMessage(name);
+    },2000);
+};
+
+function showMessage(name){
+    let msg = document.getElementById("message");
+    msg.innerHTML = "Happy Birthday ❤️ " + name;
+    msg.style.opacity="1";
+
+    for(let i=0;i<25;i++){
+        let fh = document.createElement("div");
+        fh.className="floatingHeart";
+        fh.innerHTML="💖";
+        fh.style.left = Math.random()*window.innerWidth + "px";
+        fh.style.top = Math.random()*window.innerHeight + "px";
+        fh.style.animationDuration = (3 + Math.random()*3)+"s";
+        document.body.appendChild(fh);
+    }
+}
+
+</script>
+
+</body>
+</html>
